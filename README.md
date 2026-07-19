@@ -1,70 +1,83 @@
-# Getting Started with Create React App
+# Heap Visualizer
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+An interactive React app that animates how a **binary max-heap** is built from an array (insertion) and how it's fully sorted via **heap sort** (deletion). Watch each compare/swap step play out live on both the array and the tree, pause/resume mid-animation, and see the sorted output build up in real time.
 
-## Available Scripts
+![Heap Visualizer preview](./preview.png)
 
-In the project directory, you can run:
+## Features
 
-### `npm start`
+- **Insertion mode** — enter a comma-separated list of numbers and watch the max-heap get built step by step, with each insert/compare/swap animated on both the array view and the tree.
+- **Deletion mode** — runs a full heap sort. If no heap is currently built, it's constructed silently first, then deletion animates from there. The Sorted Array panel fills up live, right alongside the shrinking heap.
+- **Pause / Resume** — freeze the animation at any step and pick up exactly where you left off.
+- **Live dual view** — a memory-cell style array (with index labels) synced with an animated tree diagram, so you can always see the array-to-tree relationship a heap relies on.
+- **Responsive layout** — the sorted-array side panel gracefully stacks below the main view on smaller screens.
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+## Tech Stack
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+- [React](https://react.dev/) (Create React App)
+- [Framer Motion](https://www.framer.com/motion/) for smooth node repositioning in the tree
+- Plain CSS (no framework) — custom dark "console" theme
 
-### `npm test`
+## Getting Started
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+### Prerequisites
 
-### `npm run build`
+- [Node.js](https://nodejs.org/) (v16 or later recommended)
+- npm (comes with Node.js)
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+### Installation
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+```bash
+git clone https://github.com/darshc17/heap-visualizer.git
+cd heap-visualizer
+npm install
+```
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+### Run locally
 
-### `npm run eject`
+```bash
+npm start
+```
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+Opens the app at [http://localhost:3000](http://localhost:3000). The page reloads automatically as you edit source files.
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+### Build for production
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+```bash
+npm run build
+```
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+Outputs an optimized build to the `build/` folder.
 
-## Learn More
+## Usage
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+1. Type a comma-separated list of numbers into the input box (e.g. `9,5,7,8,5,4,3`).
+2. Click **Insertion** to build a max-heap — the tree and array animate one step at a time.
+3. Click **Deletion** to run heap sort. If you haven't built a heap yet, it's built silently first, then deletion animates and the **Sorted Array** panel fills up on the right.
+4. Use **Pause / Play** at any point to freeze or resume the current animation.
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+## Project Structure
 
-### Code Splitting
+```
+heap/
+├── public/
+├── src/
+│   ├── components/
+│   │   ├── ArrayView.js   # Renders the array as indexed memory cells
+│   │   ├── Controls.js    # Input + Insertion/Deletion buttons
+│   │   └── Tree.js        # Animated SVG tree view
+│   ├── App.js              # App state, animation logic (insert/delete/pause)
+│   ├── App.css             # Design system + component styles
+│   └── index.js
+└── package.json
+```
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
+## How It Works
 
-### Analyzing the Bundle Size
+- **Insertion** pushes each value onto the array, then "bubbles it up" by repeatedly comparing it to its parent (`Math.floor((i - 1) / 2)`) and swapping while the child is larger — the classic max-heap sift-up.
+- **Deletion** repeatedly swaps the root with the last element, shrinks the heap, and sifts the new root down (`heapify`) — standard heap sort, which produces the sorted array in-place.
+- All steps are precomputed into a list of actions (`insert`, `compare`, `swap`, `removeRoot`, `finalRemove`) and then replayed one at a time with a delay, which is what drives the animation and makes pause/resume possible.
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
+## License
 
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+This project is open source and available under the [MIT License](LICENSE).
